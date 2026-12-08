@@ -534,10 +534,10 @@ function renderHome() {
       ? `<img class="outfit-sketch tryon-photo open-sketch" src="${pickImageSrc(pick)}" alt="Today's try-on" data-sketch="${pickImageSrc(pick)}" data-sketch-title="${escapeAttr(outfitText)}" />`
       : "";
 
-  // Live picks without a try-on photo: show hanger thumbs (not the old menu sketch).
+  // Live picks without a try-on photo: hanger thumbs, except an unchanged menu pick keeps its sketch.
   const visual = tryOn
     ? `${tryOn}${pieceNameChips(pieces, byId)}`
-    : pick
+    : pick && pick.source !== "plan"
       ? `${pieceThumbs(pieces, byId)}${pieceNameChips(pieces, byId)}`
       : outfitVisual(plan.season.key, plan.rotation, DAYS.indexOf(day), pieces, byId, outfitText);
 
@@ -689,7 +689,7 @@ function renderOutfits() {
           let visual = "";
           if (pick?.imageUrl) {
             visual = `<img class="outfit-sketch tryon-photo open-sketch" src="${pickImageSrc(pick)}" alt="${escapeAttr(outfitText)}" data-sketch="${pickImageSrc(pick)}" data-sketch-title="${escapeAttr(outfitText)}" />${pieceNameChips(pieces, byId)}`;
-          } else if (pick && pieces.length) {
+          } else if (pick && pieces.length && pick.source !== "plan") {
             visual = `${pieceThumbs(pieces, byId)}${pieceNameChips(pieces, byId)}`;
           } else if (pieces.length) {
             visual = outfitVisual(plan.season.key, plan.rotation, i, pieces, byId, outfitText);

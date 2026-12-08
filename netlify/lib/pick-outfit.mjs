@@ -9,19 +9,19 @@
 
 import { DAY_THEMES, dayNameFromDate, daysBetween, parseISODate, seasonForDate } from "./season.mjs";
 
-const CONSTRAINED = new Set(["top", "bottom", "topper", "both"]);
+export const CONSTRAINED = new Set(["top", "bottom", "topper", "both"]);
 const KNIT_TOP = /\b(sweater|sweatshirt|hoodie|quilted)\b/i;
 const CARDIGAN = /\bcardigan\b/i;
 const DRESSY_DIRT = /\b(satin|velvet|lace|sheath)\b/i;
 const HOT_OK = /\b(tank|short|sandal|tee|t-shirt|sleeveless)\b/i;
 const COLD_NEED = /\b(sweater|sweatshirt|hoodie|boot|coat|quilted|flannel|cardigan|long-sleeve)\b/i;
 const SHORTS = /\bshorts?\b/i;
-const SANDALS = /\bsandal/i;
-const BOOTS = /\bboot/i;
+export const SANDALS = /\bsandal/i;
+export const BOOTS = /\bboot/i;
 const JACKET = /\b(jacket|coat|moto|utility|trucker|pea)\b/i;
 const HEAVY = /\b(sweater|sweatshirt|hoodie|boot|pea coat|quilted|flannel|cardigan)\b/i;
 
-function textOf(item) {
+export function textOf(item) {
   return `${item.subcategory || ""} ${item.name || ""} ${item.category || ""}`.toLowerCase();
 }
 
@@ -30,16 +30,16 @@ function isKnitTop(item) {
   return KNIT_TOP.test(t) && item.slot !== "topper" && !CARDIGAN.test(t);
 }
 
-function isCardigan(item) {
+export function isCardigan(item) {
   return CARDIGAN.test(textOf(item)) || item.slot === "topper";
 }
 
-function isOveralls(item) {
+export function isOveralls(item) {
   return /\boveralls\b/i.test(textOf(item));
 }
 
 /** One-and-done dresses/jumpsuits only — overalls are bottoms, not dresses. */
-function isDress(item) {
+export function isDress(item) {
   if (isOveralls(item)) return false;
   return item.slot === "both" && /\bdress|jumpsuit\b/i.test(textOf(item));
 }
@@ -48,7 +48,7 @@ function inSeason(item, seasonKey) {
   return (item.seasons || []).includes(seasonKey);
 }
 
-function warmthScore(item) {
+export function warmthScore(item) {
   const t = textOf(item);
   let s = 3;
   if (HOT_OK.test(t)) s -= 1;
@@ -61,7 +61,7 @@ function warmthScore(item) {
   return s;
 }
 
-function fitsBand(item, band) {
+export function fitsBand(item, band) {
   const t = textOf(item);
   const s = warmthScore(item);
   if (band === "hot") {
@@ -107,7 +107,7 @@ function characterOk(pieces, theme) {
   return true;
 }
 
-function layeringOk(pieces) {
+export function layeringOk(pieces) {
   const tops = pieces.filter((p) => p.slot === "top" || p.slot === "undershirt");
   const toppers = pieces.filter((p) => p.slot === "topper" || isCardigan(p));
   const dresses = pieces.filter((p) => isDress(p));
@@ -155,7 +155,7 @@ function blockedIds(history, dateISO, { skipGap = false, skipWeekday = false } =
  * Season capsule first. Hot/warm days may borrow spring/summer *shoes*
  * (fall often only has boots). Full spring/summer bases only when bridgeBases.
  */
-function capsulePool(catalogue, seasonKey, weather, { bridgeBases = false } = {}) {
+export function capsulePool(catalogue, seasonKey, weather, { bridgeBases = false } = {}) {
   const items = catalogue.items || [];
   const inSeasonItems = items.filter(
     (i) => i.rating >= 3 && (i.seasons || []).includes(seasonKey) && i.slot !== "other"
@@ -222,7 +222,7 @@ function bySlot(pool) {
   return map;
 }
 
-function sortHeroes(list) {
+export function sortHeroes(list) {
   return [...list].sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
 }
 
@@ -237,7 +237,7 @@ function filterAvailable(list, blocked, weather, theme, { skipWarmth = false } =
   );
 }
 
-function formulaText(pieces, theme) {
+export function formulaText(pieces, theme) {
   const parts = pieces
     .filter((p) => p.slot !== "accessory")
     .map((p) => p.name.replace(/^GAP\s+/i, "").toLowerCase());

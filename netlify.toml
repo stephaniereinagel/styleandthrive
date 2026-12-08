@@ -5,7 +5,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["data/catalogue.json", "netlify/lib/**"]
+  included_files = ["data/catalogue.json", "data/menus.json", "netlify/lib/**"]
 
 [functions."pick-now"]
   timeout = 26

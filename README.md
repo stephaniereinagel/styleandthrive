@@ -6,7 +6,15 @@ Inspired by the weekly-menu pattern of [Nourish & Flourish](https://nourishandfl
 
 **Season calendar:** each season starts on the **first Monday** of March, June, September, and December.
 
-**Daily picks (live):** at **4am America/Chicago** a Netlify function reads local weather (Open-Meteo) + Google Calendar (secret iCal URL), picks an outfit from the current seasonal capsule, and generates an AI try-on photo. Tops / bottoms / toppers / dresses wait **2 days** and skip the **same weekday next week**. Outerwear and shoes may repeat. The 21-outfit menus in `data/menus.json` are the fallback until a pick exists.
+**Daily picks (live):** the 21-outfit **3-week rotating menu** in `data/menus.json` is the plan. Week 1 starts on the season's first Monday, then weeks 2, 3, 1, 2, 3… At **4am America/Chicago** a Netlify function reads local weather (Open-Meteo) and saves the planned outfit for the day, then generates an AI try-on photo. Most days the planned outfit is used exactly as written.
+
+**Unseasonable days.** The plan only changes when the forecast high is **15°F or more above or below the normal high for that date** (approximate 1991–2020 NOAA normals for NW Arkansas, interpolated by day: Jan 45°, Feb 50°, Mar 59°, Apr 68°, May 76°, Jun 84°, Jul 89°, Aug 89°, Sep 81°, Oct 70°, Nov 57°, Dec 47°). Change `UNSEASONABLE_DELTA_F` or `NORMAL_HIGH_F` in `netlify/lib/rotation.mjs` to tune it. On an unseasonable day:
+
+1. If the planned pieces still suit the day's warmth band, the plan stays and the note says so.
+2. If only the extras don't suit it, the plan is lightly adjusted: drop the jacket/cardigan when it's too warm, swap shoes that don't fit the weather, or add a coat when it's cold.
+3. If the core outfit (the dress, or the top and bottom) can't handle the weather, the weather-driven picker swaps in a different outfit from the capsule (tops / bottoms / toppers / dresses wait **2 days** and skip the **same weekday next week**; outerwear and shoes may repeat).
+
+The "why" line on each pick says which week's menu it came from and whether it was kept, adjusted, or swapped. **Pick again** still asks the weather-driven picker for something different. The calendar is shown alongside but no longer changes a planned outfit.
 
 ## Quick start
 
@@ -28,7 +36,7 @@ Local static server does **not** run Netlify functions. Deploy to Netlify (or `n
 | Path | Purpose |
 |---|---|
 | `data/catalogue.json` | Full piece catalogue with ratings, seasons, themes |
-| `data/menus.json` | Three weekly outfit menus + day themes (fallback) |
+| `data/menus.json` | Three weekly outfit menus + day themes (the default daily plan) |
 | `catalogue.md` | Human-readable catalogue + gap analysis |
 | `seasons/*-capsule.jpg` | Consolidated season boards |
 | `images/source/` | Full-size JPEGs converted from HEIC |

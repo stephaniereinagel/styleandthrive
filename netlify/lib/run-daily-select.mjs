@@ -7,6 +7,7 @@ import { chicagoParts } from "./season.mjs";
 import { fetchWeather, DEFAULT_LOCATION } from "./weather.mjs";
 import { fetchIcalEvents, activityFromEvents } from "./ical.mjs";
 import { pickOutfit } from "./pick-outfit.mjs";
+import { planPick } from "./rotation.mjs";
 import { buildTryOnPrompt, generateTryOn, loadGarmentImages } from "./tryon.mjs";
 import { buildStylingGuide } from "./styling.mjs";
 import {
@@ -17,7 +18,7 @@ import {
   getReferencePhotos,
   saveTryOnImage,
 } from "./store.mjs";
-import { loadCatalogue, publicPick } from "./http.mjs";
+import { loadCatalogue, loadMenus, publicPick } from "./http.mjs";
 
 /**
  * Select (and save) today's outfit. Does not generate the try-on photo.
@@ -32,8 +33,12 @@ export async function runDailySelect({ event, dateISO, force = false }) {
   const lat = settings.lat ?? DEFAULT_LOCATION.lat;
   const lon = settings.lon ?? DEFAULT_LOCATION.lon;
 
-  const [catalogue, weather, events, history] = await Promise.all([
+  const [catalogue, menus, weather, events, history] = await Promise.all([
     loadCatalogue(event),
+    loadMenus(event).catch((err) => {
+      console.error("menus error", err);
+      return null;
+    }),
     fetchWeather(lat, lon, dateISO),
     fetchIcalEvents(settings.icalUrl || "", dateISO).catch((err) => {
       console.error("iCal error", err);
@@ -43,18 +48,40 @@ export async function runDailySelect({ event, dateISO, force = false }) {
   ]);
 
   const activity = activityFromEvents(events);
-  const avoidPieces =
-    force && existing ? existing.constrained || existing.pieces || [] : [];
-  const variety = force ? existing?.pickCount || 0 : 0;
-  const pick = pickOutfit({
-    catalogue,
-    dateISO,
-    weather,
-    activity,
-    history,
-    avoidPieces,
-    variety,
-  });
+  const isRepick = force && !!existing;
+
+  // Default: the 3-week rotating menu, adjusted only on unseasonable days.
+  // "Pick again" (a forced re-pick of an existing day) still asks the free picker
+  // for something different.
+  let pick = null;
+  let swap = null;
+  if (!isRepick && menus) {
+    const planned = planPick({ catalogue, menus, dateISO, weather, activity });
+    if (planned?.pick) pick = planned.pick;
+    else if (planned?.swap) swap = planned;
+  }
+
+  if (!pick) {
+    const avoidPieces = isRepick ? existing.constrained || existing.pieces || [] : [];
+    const variety = isRepick ? existing?.pickCount || 0 : 0;
+    pick = pickOutfit({
+      catalogue,
+      dateISO,
+      weather,
+      activity,
+      history,
+      avoidPieces,
+      variety,
+    });
+    if (swap) {
+      pick.source = "plan-swapped";
+      pick.plan = swap.plan;
+      pick.seasonal = swap.seasonal;
+      pick.why = `Week ${swap.plan.week} menu swapped: ${swap.note} · ${pick.why}`;
+    } else {
+      pick.source = isRepick ? "repick" : "picker";
+    }
+  }
   pick.pickCount = (existing?.pickCount || 0) + 1;
   const byId = Object.fromEntries((catalogue.items || []).map((i) => [i.id, i]));
   const pieceItems = (pick.pieces || []).map((id) => byId[id]).filter(Boolean);
