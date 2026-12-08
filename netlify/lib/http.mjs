@@ -42,12 +42,12 @@ export function requireJobSecret(event) {
   return header === secret || qs === secret;
 }
 
-export async function loadCatalogue(event) {
+async function loadDataFile(event, name) {
   const { readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
   const candidates = [
-    join(process.cwd(), "data/catalogue.json"),
-    join(process.cwd(), "wardrobe/data/catalogue.json"),
+    join(process.cwd(), `data/${name}`),
+    join(process.cwd(), `wardrobe/data/${name}`),
   ];
   for (const path of candidates) {
     try {
@@ -59,10 +59,19 @@ export async function loadCatalogue(event) {
   }
   const host = event.headers["x-forwarded-host"] || event.headers.host;
   const proto = event.headers["x-forwarded-proto"] || "https";
-  if (!host) throw new Error("Could not load catalogue");
-  const res = await fetch(`${proto}://${host}/data/catalogue.json`);
-  if (!res.ok) throw new Error("Could not load catalogue");
+  if (!host) throw new Error(`Could not load ${name}`);
+  const res = await fetch(`${proto}://${host}/data/${name}`);
+  if (!res.ok) throw new Error(`Could not load ${name}`);
   return res.json();
+}
+
+export function loadCatalogue(event) {
+  return loadDataFile(event, "catalogue.json");
+}
+
+/** The seasonal 3-week rotating outfit menus (the default daily plan). */
+export function loadMenus(event) {
+  return loadDataFile(event, "menus.json");
 }
 
 export function pinOk(event, settings) {
@@ -94,6 +103,9 @@ export function publicPick(pick) {
     style: pick.style || null,
     pickCount: pick.pickCount || 1,
     relaxed: pick.relaxed || [],
+    source: pick.source || "picker",
+    plan: pick.plan || null,
+    seasonal: pick.seasonal || null,
     pickedAt: pick.pickedAt,
   };
 }
