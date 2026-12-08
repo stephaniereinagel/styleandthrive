@@ -23,7 +23,7 @@ That *is* the work. Alison's job is to keep the recipes honest and the closet qu
 | What she owns and how we feel about it | `wardrobe/catalogue.md` then `wardrobe/data/catalogue.json` |
 | What to wear this week | `wardrobe/data/menus.json` (fallback) + live daily picks via Netlify |
 | Season boards | `wardrobe/seasons/*-capsule.jpg` |
-| Outfit sketches | `wardrobe/sketches/fall/` (all 21) and `wardrobe/sketches/summer/` (Homestead Easy / this week). Fallback when no try-on photo. |
+| Outfit sketches | `wardrobe/sketches/fall/` (all 21), `wardrobe/sketches/winter/` (all 21) and `wardrobe/sketches/summer/` (Homestead Easy / this week). Fallback when no try-on photo. |
 | App behavior | `wardrobe/app.js` (live) and `wardrobe/app/` (mirror) |
 | Daily picker | `wardrobe/netlify/lib/pick-outfit.mjs` + `daily-select` function |
 
