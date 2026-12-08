@@ -427,7 +427,7 @@ function thumb(id) {
 }
 
 /** Which rotation weeks have completed-outfit sketches on disk. */
-const SKETCH_ROTATIONS = { fall: [0, 1, 2], summer: [1] };
+const SKETCH_ROTATIONS = { fall: [0, 1, 2], summer: [1], winter: [0, 1, 2] };
 
 /** Completed-outfit sketch for a season day, if drawn. */
 function outfitSketchPath(seasonKey, rotation, dayIndex) {
