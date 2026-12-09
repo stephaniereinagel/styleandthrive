@@ -29,10 +29,13 @@ export async function handler(event) {
   }
 
   const parts = chicagoParts();
-  if (!isForce && parts.hour !== 4) {
+  // Run at 4am or any time later that day: runDailySelect skips a day that is
+  // already picked, so a late backup cron (GitHub Actions often runs hours
+  // behind schedule) still saves the day's outfit instead of doing nothing.
+  if (!isForce && parts.hour < 4) {
     return json(200, {
       skipped: true,
-      reason: `Local hour is ${parts.hour}, not 4am America/Chicago`,
+      reason: `Local hour is ${parts.hour}, before 4am America/Chicago`,
       iso: parts.iso,
     });
   }
