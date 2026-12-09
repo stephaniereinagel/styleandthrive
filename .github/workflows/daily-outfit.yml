@@ -1,7 +1,7 @@
 name: Daily outfit pick (4am CT)
 
 # Backup cron if Netlify scheduled functions are unavailable on the plan.
-# Hits the deployed function; the function itself no-ops unless Chicago hour is 4.
+# Hits the deployed function; it no-ops before 4am Chicago or if today is already picked.
 on:
   schedule:
     - cron: "0 9,10 * * *"

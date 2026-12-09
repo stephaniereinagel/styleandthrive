@@ -671,10 +671,10 @@ function renderOutfits() {
     <section class="card">
       <div class="pill-row" style="margin-top:0;margin-bottom:8px">
         <span class="pill rust">${seasonTitle(plan.season.key)}</span>
-        <span class="pill">Daily picks</span>
-        <span class="pill warm">4am · weather + calendar</span>
+        <span class="pill">Default menu</span>
+        <span class="pill warm">Week ${plan.rotation + 1} of 3</span>
       </div>
-      <p class="muted" style="margin-bottom:8px">Actual wears this week. Empty future days wait for 4am. Menu fallback shows if a day has not been picked yet.</p>
+      <p class="muted" style="margin-bottom:8px">${escapeHtml(plan.menu.name || `Week ${plan.rotation + 1} menu`)} · your 3-week rotating menu. The 4am pick keeps it unless the day is unseasonably warm or cold.</p>
       <div>
         ${DAYS.map((day, i) => {
           const date = addDays(monday, i);
@@ -684,8 +684,8 @@ function renderOutfits() {
           const pick = picks[iso];
           const menuEntry = plan.menu.days[day];
           const theme = pick?.theme || menuEntry.theme;
-          const outfitText = pick?.outfit || (isFuture ? "Picks at 4am" : menuEntry.outfit);
-          const pieces = pick?.pieces || (!isFuture ? menuEntry.pieces : []);
+          const outfitText = pick?.outfit || menuEntry.outfit;
+          const pieces = pick?.pieces || menuEntry.pieces || [];
           let visual = "";
           if (pick?.imageUrl) {
             visual = `<img class="outfit-sketch tryon-photo open-sketch" src="${pickImageSrc(pick)}" alt="${escapeAttr(outfitText)}" data-sketch="${pickImageSrc(pick)}" data-sketch-title="${escapeAttr(outfitText)}" />${pieceNameChips(pieces, byId)}`;
@@ -716,7 +716,7 @@ function renderOutfits() {
                       )}</p>`
                     : ""
                 }
-                ${!pick && !isFuture ? `<p class="muted">Menu fallback</p>` : ""}
+                ${!pick ? `<p class="muted">${isFuture || isToday ? "Planned from the menu" : "From the menu"}</p>` : ""}
                 ${visual}
               </div>
             </div>

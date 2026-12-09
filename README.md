@@ -46,7 +46,7 @@ Local static server does **not** run Netlify functions. Deploy to Netlify (or `n
 | `data/deal-hunter.json` | Deal hunt settings: sizes, palette, wishlist, brands, thresholds |
 | `scripts/deal-hunt.mjs` | Daily deal hunt (GitHub Actions → Slack) |
 | `netlify/lib/` | Picker, weather, iCal, try-on, Blobs store |
-| `.github/workflows/daily-outfit.yml` | Backup 4am cron via GitHub Actions |
+| `.github/workflows/daily-outfit.yml` | Backup cron via GitHub Actions (often runs late; the function still picks if today has no outfit yet) |
 
 ## Settings (in the app)
 
